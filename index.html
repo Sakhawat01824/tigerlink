@@ -52,6 +52,7 @@ async function data(){lastF=Date.now();const q=t=>sb.from(t).select('*');
   W=(await sb.from('wallets').select('*').single()).data}}
 async function go(x){view=x;hp=null;showDepNum=false;R();
  try{if(Date.now()-lastF>15000)await data();
+  if(x==='abal'){D.bt=((await sb.rpc('admin_balance_totals')).data||[])[0]||null;const bl=await sb.rpc('admin_balances');D.bl=bl.data||[];D.be=bl.error?bl.error.message:''}
   if(x==='promo')D.p=((await sb.rpc('my_promo')).data||[])[0]||{};
   if(x==='help'||x==='ahl')D.h=await rows(sb.from('helpline').select('*').order('id',{ascending:false}))}catch(e){}
  const typing=[...document.querySelectorAll('#app input,#app textarea')].some(e=>e.type!=='file'&&e.value);
@@ -76,7 +77,7 @@ async function reg(){const n=v('rn'),m=v('rm'),p=$('#rp').value;
 
 function R(){R0();if(lang==='en')tr()}
 function R0(){const a=$('#app');if(!me){a.innerHTML=auth();return}
- const ad=me.role==='admin',tabs=ad?[['adash','📊 ড্যাশবোর্ড'],['adep','📥 ডিপোজিট'+(D.d.filter(x=>x.status==='pending').length?' ('+D.d.filter(x=>x.status==='pending').length+')':'')],['awd','📤 উইথড্র'+(D.w.filter(x=>x.status==='pending').length?' ('+D.w.filter(x=>x.status==='pending').length+')':'')],['amem','👥 সদস্য'],['aled','📒 লেজার'],['ahl','🎧 হেল্পলাইন'],['find','🔍 UID খুঁজুন']]:[['home','🏠 হোম'],['rooms','🥈 সিলভার'],['gold','🥇 গোল্ডেন'],['plat','💎 প্লাটিনাম'],['team','🤝 টিম'],['wallet','👛 ওয়ালেট'],['hist','🕘 হিস্টরি'],['promo','🎁 প্রমোশন'],['rebate','💸 রেবেট'],['find','🔍 UID খুঁজুন'],['help','🎧 হেল্পলাইন']];
+ const ad=me.role==='admin',tabs=ad?[['adash','📊 ড্যাশবোর্ড'],['adep','📥 ডিপোজিট'+(D.d.filter(x=>x.status==='pending').length?' ('+D.d.filter(x=>x.status==='pending').length+')':'')],['awd','📤 উইথড্র'+(D.w.filter(x=>x.status==='pending').length?' ('+D.w.filter(x=>x.status==='pending').length+')':'')],['amem','👥 সদস্য'],['abal','💼 ব্যালেন্স'],['aled','📒 লেজার'],['ahl','🎧 হেল্পলাইন'],['find','🔍 UID খুঁজুন']]:[['home','🏠 হোম'],['rooms','🥈 সিলভার'],['gold','🥇 গোল্ডেন'],['plat','💎 প্লাটিনাম'],['team','🤝 টিম'],['wallet','👛 ওয়ালেট'],['hist','🕘 হিস্টরি'],['promo','🎁 প্রমোশন'],['rebate','💸 রেবেট'],['find','🔍 UID খুঁজুন'],['help','🎧 হেল্পলাইন']];
  a.innerHTML=`<header><b>Tiger<span>Link</span></b><span><button class="b x" style="color:#fff;margin:0 6px 0 0" onclick=setLang()>${lang==='en'?'বাংলা':'EN'}</button><button class="b x" style="color:#fff;margin:0" onclick=out()>🚪 বের হন</button></span></header><nav>${tabs.map(t=>`<button class="${view==t[0]?'on':''}" onclick="go('${t[0]}')">${t[1]}</button>`).join('')}</nav><main>${V[view]()}</main>`}
 const fee=(p,l)=>S.fee_override&&S.fee_override[l]!=null?S.fee_override[l]:Math.round(p*S.fee_pct/100);
 const V={
@@ -114,6 +115,7 @@ const EN=[['গোল্ডেন','Golden'],['প্লাটিনাম','Pla
 ['আগে পরিমাণ লিখুন, তারপর নম্বর দেখুন বাটনে চাপ দিন।','Enter the amount first, then tap Show number.'],['নম্বর দেখুন','Show number'],['নম্বর কপি','Copy number'],['আপনি যে পরিমাণ ডিপোজিট করতে চান, ঠিক সেই পরিমাণ টাকা এই নম্বরে সেন্ড মানি করুন এবং নিচে ট্রানজেকশন আইডি ও প্রেরক নম্বরের শেষ ৪ ডিজিট দিন।','Send money the exact amount you want to deposit to this number and enter the transaction ID and last 4 digits of sender number below.'],['আগে ডিপোজিটের পরিমাণ লিখুন','Enter deposit amount first'],
 ['যে নম্বর থেকে পাঠিয়েছেন তার শেষ ৪ ডিজিট','Last 4 digits of sender number'],['প্রেরক নম্বরের শেষ ৪ ডিজিট দিন','Enter last 4 digits of sender number'],['Txn (শেষ ৪ ডিজিট)','Txn (Last 4 digits)'],
 ['কয়েন ট্রান্সফার (যেকোনো আইডিতে পাঠান)','Coin Transfer (Send to any ID)'],['প্রাপকের UID লিখুন (যেমন TL1001)','Enter receiver UID (e.g. TL1001)'],['কয়েনের পরিমাণ','Coin amount'],['কয়েন পাঠান','Send coins'],['কয়েন পাঠানো হয়েছে','Coins transferred successfully'],['প্রাপকের UID ও সঠিক পরিমাণ দিন','Enter receiver UID and valid amount']
+['ব্যালেন্স তথ্য পাওয়া যায়নি। Supabase-এ SQL রান করা হয়েছে কিনা দেখুন।','Balance data not found. Check that the SQL was run in Supabase.'],['সব সদস্যের মোট ব্যালেন্স','Total balance of all members'],['ব্যবহারযোগ্য কয়েন (মোট)','Usable coins (total)'],['পেন্ডিং কমিশন (মোট)','Pending commission (total)'],['সদস্যদের ব্যালেন্স (সর্বোচ্চ ৫০০ জন, বেশি থেকে কম)','Member balances (top 500, high to low)'],['মোট ব্যালেন্স','Total balance'],['ব্যালেন্স','Balance'],
 ].sort((a,b)=>b[0].length-a[0].length);
 function trs(s){return lang==='en'?EN.reduce((a,p)=>a.split(p[0]).join(p[1]),String(s)):s}
 function tr(){const w=document.createTreeWalker($('#app'),NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode()))n.nodeValue=trs(n.nodeValue);document.querySelectorAll('#app [placeholder]').forEach(e=>e.placeholder=trs(e.placeholder))}
@@ -132,6 +134,10 @@ const avt=(a,n)=>okimg(a)?`<img src="${a}" style="width:56px;height:56px;flex:no
 function avatarPick(el){const f=el.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const i=new Image();i.onload=async()=>{const s=Math.min(1,128/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*s;c.height=i.height*s;c.getContext('2d').drawImage(i,0,0,c.width,c.height);const d=c.toDataURL('image/jpeg',.7);if(await rpc('set_avatar',{p_img:d})){me.avatar=d;R()}};i.src=r.result};r.readAsDataURL(f)}
 async function stats(){const r=((await sb.rpc('site_stats')).data||[])[0]||{total:0,today:0};$('#st').innerHTML=`<div class=c>${trs('সর্বমোট অ্যাকাউন্ট')}: <b>${r.total}</b><br>${trs('আজ যোগ হয়েছে')}: <b>${r.today}</b></div>`}
 const soon=n=>()=>`<div class=c style="text-align:center;padding:30px 12px"><h3 style="margin:0 0 6px">${n}</h3><p class=m>⏳ শীঘ্রই আসছে</p></div>`;
+V.abal=()=>{const t=D.bt;if(!t)return `<div class=w>ব্যালেন্স তথ্য পাওয়া যায়নি। Supabase-এ SQL রান করা হয়েছে কিনা দেখুন।${D.be?'<br>'+esc(D.be):''}</div>`;
+const tot=Number(t.coins)+Number(t.pending);
+return `<div class=g><div class=c><span class=m>💼 সব সদস্যের মোট ব্যালেন্স</span><b class=n>${tot}</b></div><div class=c><span class=m>👥 মোট সদস্য</span><b class=n>${t.members}</b></div><div class=c><span class=m>🪙 ব্যবহারযোগ্য কয়েন (মোট)</span><b class=n>${t.coins}</b></div><div class=c><span class=m>⏳ পেন্ডিং কমিশন (মোট)</span><b class=n>${t.pending}</b></div></div>
+<div class=c><h4 style="margin:0 0 6px">💼 সদস্যদের ব্যালেন্স (সর্বোচ্চ ৫০০ জন, বেশি থেকে কম)</h4>${tb(['UID','নাম','ব্যবহারযোগ্য কয়েন','পেন্ডিং কমিশন','মোট ব্যালেন্স'],(D.bl||[]).map(x=>[esc(x.member_id),esc(x.full_name),x.coins,x.pending,Number(x.coins)+Number(x.pending)]))}</div>`};
 V.gold=soon('🥇 গোল্ডেন');V.plat=soon('💎 প্লাটিনাম');
 function cp(t){try{navigator.clipboard.writeText(t).then(()=>T('কপি হয়েছে'),()=>T('লিংক চেপে ধরে কপি করুন'))}catch(e){T('লিংক চেপে ধরে কপি করুন')}}
 const openRoom=l=>act(rpc('open_room',{p_level:l}).then(async ok=>{if(ok)T('সিলভার '+l+' ওপেন হয়েছে');return ok}));
