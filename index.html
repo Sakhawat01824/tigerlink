@@ -1,20 +1,20 @@
-<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>TigerLink</title>
+<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>CapitalFlow</title>
 <style>
-:root{--bg:#fffaf5;--fg:#1c1714;--card:#f6ece2;--mut:#6b5f55;--or:#f26a1b;--bd:#e2d3c4;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d0b0a;--fg:#f4ece4;--card:#1d1816;--mut:#a89a8e;--bd:#3a302b}}
-:root[data-theme="dark"]{--bg:#0d0b0a;--fg:#f4ece4;--card:#1d1816;--mut:#a89a8e;--bd:#3a302b}
+:root{--bg:#f6fbf7;--fg:#10201a;--card:#e8f4ec;--mut:#4f6b5d;--or:#12b76a;--bd:#c6e0d1;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#08110c;--fg:#e9f6ee;--card:#102019;--mut:#8fb09f;--bd:#1f3a2c}}
+:root[data-theme="dark"]{--bg:#08110c;--fg:#e9f6ee;--card:#102019;--mut:#8fb09f;--bd:#1f3a2c}
 html,body{margin:0}button,input,select,textarea{touch-action:manipulation;-webkit-tap-highlight-color:transparent}*{box-sizing:border-box}
 body{background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,'Noto Sans Bengali','Hind Siliguri',sans-serif}
 header,nav,main{max-width:560px;margin:auto}
-header{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:#111;color:#fff;border-bottom:3px solid #c1121f}
-header b{font-size:20px}header span{color:var(--or)}
+header{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:linear-gradient(135deg,#042417 0%,#0a5c36 60%,#0f7a47 100%);color:#fff;border-bottom:3px solid #f5c542}
+header b{font-size:21px;letter-spacing:.3px}header span{color:#ffd75e}header b span{background:linear-gradient(90deg,#ffe38a,#f5a623);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:800}
 nav{display:flex;overflow-x:auto;gap:6px;padding:8px 10px}
 nav button{flex:none;border:1px solid var(--bd);background:var(--card);color:var(--fg);border-radius:20px;padding:6px 14px;font:inherit}
-nav button.on{background:var(--or);color:#111;border-color:var(--or);font-weight:700}
+nav button.on{background:var(--or);color:#04210f;border-color:var(--or);font-weight:700}
 .c{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px;margin:10px}
 .g{display:grid;grid-template-columns:1fr 1fr;margin:4px}.g .c{margin:6px}
 .n{font-size:24px;display:block}.m{color:var(--mut);font-size:13px}
-.b{background:var(--or);color:#111;border:0;border-radius:8px;padding:9px 14px;font:inherit;font-weight:700;margin:4px 4px 0 0}
+.b{background:linear-gradient(135deg,#12b76a,#0e9f5c);color:#fff;border:0;border-radius:8px;padding:9px 14px;font:inherit;font-weight:700;margin:4px 4px 0 0}
 .b.x{background:transparent;color:var(--fg);border:1px solid var(--bd)}
 input,select{width:100%;padding:10px;margin:4px 0;border-radius:8px;border:1px solid var(--bd);background:var(--bg);color:var(--fg);font:inherit}
 .lk{word-break:break-all;background:var(--bg);padding:8px;border-radius:8px;margin:6px 0;font-size:13px}
@@ -61,7 +61,7 @@ async function out(){await sb.auth.signOut();me=null;tab='in';R()}
 async function act(p){if(await p){await data();R()}}
 
 function auth(){const ref=(location.hash||'').slice(1);
- return `<header><b>Tiger<span>Link</span></b><button class="b x" style="color:#fff;margin:0" onclick=setLang()>${lang==='en'?'বাংলা':'EN'}</button></header>
+ return `<header><b>Capital<span>Flow</span></b><button class="b x" style="color:#fff;margin:0" onclick=setLang()>${lang==='en'?'বাংলা':'EN'}</button></header>
  <nav><button class="${tab=='in'?'on':''}" onclick="tab='in';R()">লগইন</button><button class="${tab=='reg'?'on':''}" onclick="tab='reg';R()">রেজিস্ট্রেশন</button></nav>
  <div class=c>${tab=='in'?`<input id=lm placeholder="মোবাইল নম্বর" inputmode=numeric><input id=lp type=password placeholder="পাসওয়ার্ড"><button class=b onclick=login()>লগইন</button>`:
  `<input id=rn placeholder="পুরো নাম"><input id=rm placeholder="মোবাইল (01XXXXXXXXX)" inputmode=numeric><input id=rp type=password placeholder="পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)"><input id=rc type=password placeholder="পাসওয়ার্ড আবার দিন"><input id=rr placeholder="রেফারেল আইডি" value="${esc(ref)}" ${ref?'readonly':''}><label><input id=rt type=checkbox style="width:auto"> শর্তাবলী ও গোপনীয়তা নীতিতে সম্মত</label><br><button class=b onclick=reg()>অ্যাকাউন্ট খুলুন</button>`}</div>`}
@@ -78,7 +78,7 @@ async function reg(){const n=v('rn'),m=v('rm'),p=$('#rp').value;
 function R(){R0();if(lang==='en')tr()}
 function R0(){const a=$('#app');if(!me){a.innerHTML=auth();return}
  const ad=me.role==='admin',tabs=ad?[['adash','📊 ড্যাশবোর্ড'],['adep','📥 ডিপোজিট'+(D.d.filter(x=>x.status==='pending').length?' ('+D.d.filter(x=>x.status==='pending').length+')':'')],['awd','📤 উইথড্র'+(D.w.filter(x=>x.status==='pending').length?' ('+D.w.filter(x=>x.status==='pending').length+')':'')],['amem','👥 সদস্য'],['abal','💼 ব্যালেন্স'],['aled','📒 লেজার'],['ahl','🎧 হেল্পলাইন'],['find','🔍 UID খুঁজুন']]:[['home','🏠 হোম'],['rooms','🥈 সিলভার'],['gold','🥇 গোল্ডেন'],['plat','💎 প্লাটিনাম'],['team','🤝 টিম'],['wallet','👛 ওয়ালেট'],['hist','🕘 হিস্টরি'],['promo','🎁 প্রমোশন'],['rebate','💸 রেবেট'],['find','🔍 UID খুঁজুন'],['help','🎧 হেল্পলাইন']];
- a.innerHTML=`<header><b>Tiger<span>Link</span></b><span><button class="b x" style="color:#fff;margin:0 6px 0 0" onclick=setLang()>${lang==='en'?'বাংলা':'EN'}</button><button class="b x" style="color:#fff;margin:0" onclick=out()>🚪 বের হন</button></span></header><nav>${tabs.map(t=>`<button class="${view==t[0]?'on':''}" onclick="go('${t[0]}')">${t[1]}</button>`).join('')}</nav><main>${V[view]()}</main>`}
+ a.innerHTML=`<header><b>Capital<span>Flow</span></b><span><button class="b x" style="color:#fff;margin:0 6px 0 0" onclick=setLang()>${lang==='en'?'বাংলা':'EN'}</button><button class="b x" style="color:#fff;margin:0" onclick=out()>🚪 বের হন</button></span></header><nav>${tabs.map(t=>`<button class="${view==t[0]?'on':''}" onclick="go('${t[0]}')">${t[1]}</button>`).join('')}</nav><main>${V[view]()}</main>`}
 const fee=(p,l)=>S.fee_override&&S.fee_override[l]!=null?S.fee_override[l]:Math.round(p*S.fee_pct/100);
 const V={
 home:()=>{const link=location.origin+location.pathname+'#'+me.member_id,t=D.t||[];
