@@ -177,7 +177,7 @@ async function reg(ev){
 
 function R(){R0();if(lang==='en')tr()}
 function R0(){const a=$('#app');if(!me){a.innerHTML=auth();return}
- const ad=me.role==='admin',tabs=ad?[['adash','📊 ড্যাশবোর্ড'],['adep','📥 ডিপোজিট'+(D.d.filter(x=>x.status==='pending').length?' ('+D.d.filter(x=>x.status==='pending').length+')':'')],['adepnum','📲 ডিপোজিট নম্বর'],['awd','📤 উইথড্র'+(D.w.filter(x=>x.status==='pending').length?' ('+D.w.filter(x=>x.status==='pending').length+')':'')],['amem','👥 সদস্য'],['abal','💼 ব্যালেন্স'],['aled','📒 লেজার'],['ahl','🎧 হেল্পলাইন'],['find','🔍 UID খুঁজুন']]:[['home','🏠 হোম'],['rooms','🥈 সিলভার'],['gold','🥇 গোল্ডেন'],['plat','💎 প্লাটিনাম'],['team','🤝 টিম'],['wallet','👛 ওয়ালেট'],['hist','🕘 হিস্টরি'],['promo','🎁 প্রমোশন'],['rebate','💸 রেবেট'],['find','🔍 UID খুঁজুন'],['help','🎧 হেল্পলাইন']];
+ const ad=me.role==='admin',tabs=ad?[['adash','📊 ড্যাশবোর্ড'],['adep','📥 ডিপোজিট'+(D.d.filter(x=>x.status==='pending').length?' ('+D.d.filter(x=>x.status==='pending').length+')':'')],['adepnum','📲 ডিপোজিট নম্বর'],['awd','📤 উইথড্র'+(D.w.filter(x=>x.status==='pending').length?' ('+D.w.filter(x=>x.status==='pending').length+')':'')],['amem','👥 সদস্য'],['ablk','🚫 ব্লক/আনব্লক'],['abal','💼 ব্যালেন্স'],['aled','📒 লেজার'],['ahl','🎧 হেল্পলাইন'],['find','🔍 UID খুঁজুন']]:[['home','🏠 হোম'],['rooms','🥈 সিলভার'],['gold','🥇 গোল্ডেন'],['plat','💎 প্লাটিনাম'],['team','🤝 টিম'],['wallet','👛 ওয়ালেট'],['hist','🕘 হিস্টরি'],['promo','🎁 প্রমোশন'],['rebate','💸 রেবেট'],['find','🔍 UID খুঁজুন'],['help','🎧 হেল্পলাইন']];
  a.innerHTML=`<header><b>Capital<span>Flow</span></b><span><button class="b x" style="color:#fff;margin:0 6px 0 0" onclick=setLang()>${lang==='en'?'বাংলা':'EN'}</button><button class="b x" style="color:#fff;margin:0" onclick="out(event)">🚪 বের হন</button></span></header><nav>${tabs.map(t=>`<button class="${view==t[0]?'on':''}" onclick="go('${t[0]}',event)">${t[1]}</button>`).join('')}</nav><main>${V[view]()}</main>`}
 
 const fee=(p,l)=>S.fee_override&&S.fee_override[l]!=null?S.fee_override[l]:Math.round(p*S.fee_pct/100);
@@ -278,6 +278,7 @@ const EN=[['গোল্ডেন ওপেনিং','Gold openings'],['গো�
 ['অবশ্যই এই নম্বরে সেন্ড মানি (Send Money) করবেন।','Make sure to SEND MONEY to this number.'],
 ['অবশ্যই এই এজেন্ট নম্বরে ক্যাশ আউট (Cash Out) করবেন।','Make sure to CASH OUT to this agent number.'],
 ['অবশ্যই এই বিকাশ এজেন্ট নম্বরে ক্যাশ আউট (Cash Out) করবেন।','Make sure to CASH OUT to this bKash agent number.'],['বিকাশ ক্যাশ আউট (bKash CASH OUT)','bKash CASH OUT'],['বিকাশ এজেন্ট (bKash Cash Out)','bKash Agent (Cash Out)'],['বিকাশ এজেন্ট (bKash CASH OUT)','bKash Agent (CASH OUT)'],['সঠিক বিকাশ নম্বর দিন','Enter a valid bKash number'],
+['এই UID পাওয়া যায়নি','UID not found'],['ব্লক/আনব্লক','Block/Unblock'],['UID দিয়ে ব্লক / আনব্লক','Block / Unblock by UID'],['সদস্যের UID লিখুন (যেমন TL1001)','Enter member UID (e.g. TL1001)'],['খুঁজুন','Search'],['অ্যাকাউন্ট ব্লক করা আছে','Account is blocked'],['অ্যাকাউন্ট সক্রিয়','Account is active'],['আনব্লক করুন','Unblock'],['ব্লক করুন','Block'],['বর্তমানে ব্লক করা সদস্য','Currently blocked members'],['কেউ ব্লক নেই','No one is blocked'],
 ].sort((a,b)=>b[0].length-a[0].length);
 function trs(s){return lang==='en'?EN.reduce((a,p)=>a.split(p[0]).join(p[1]),String(s)):s}
 function tr(){const w=document.createTreeWalker($('#app'),NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode()))n.nodeValue=trs(n.nodeValue);document.querySelectorAll('#app [placeholder]').forEach(e=>e.placeholder=trs(e.placeholder))}
@@ -345,5 +346,14 @@ async function resetDepNumCtrl(ev){await runAction(async()=>{
  if(S){S.nagad_number=NAGAD_PERSONAL;S.nagad_agent_number=NAGAD_AGENT;S.nagad_send_enabled=true;S.nagad_cashout_enabled=true;S.bkash_agent_number=BKASH_AGENT;S.bkash_agent_enabled=true;}
  T('ডিফল্ট নম্বরে রিসেট হয়েছে');R();
 },ev)}
+
+let bq='';
+function findBlk(ev){bq=(v('bq')||'').trim().toUpperCase();R()}
+const blkAsk=(id,b,ev)=>{if(b&&!confirm('এই সদস্যের অ্যাকাউন্ট ব্লক করবেন? সে আর লগইন করতে পারবে না।'))return;blk(id,b,ev)};
+V.ablk=()=>{const mem=(D.u||[]).filter(x=>x.role!=='admin');
+ const f=bq?mem.find(x=>String(x.member_id).toUpperCase()===bq):null;
+ const card=f?`<div class=c style="border:2px solid ${f.blocked?'#e11d48':'#12b76a'}"><h3 style="margin:0">${esc(f.full_name)}</h3><p class=m style="margin:2px 0">UID ${esc(f.member_id)} • মোবাইল ${esc(f.mobile)}</p><p style="margin:6px 0;font-weight:800;color:${f.blocked?'#e11d48':'#0a7a45'}">${f.blocked?'🚫 অ্যাকাউন্ট ব্লক করা আছে':'✅ অ্যাকাউন্ট সক্রিয়'}</p><button class=b onclick="blkAsk('${f.id}',${!f.blocked},event)">${f.blocked?'✅ আনব্লক করুন':'🚫 ব্লক করুন'}</button></div>`:(bq?'<div class=c>এই UID পাওয়া যায়নি</div>':'');
+ const bl=mem.filter(x=>x.blocked);
+ return `<div class=c><h4 style="margin:0 0 6px">🚫 UID দিয়ে ব্লক / আনব্লক</h4><input id=bq placeholder="সদস্যের UID লিখুন (যেমন TL1001)" value="${esc(bq)}"><button class=b onclick="findBlk(event)">🔍 খুঁজুন</button></div>${card}<div class=c><h4 style="margin:0 0 6px">🚫 বর্তমানে ব্লক করা সদস্য (${bl.length})</h4>${bl.length?bl.map(x=>`<div style="display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--bd);padding:6px 0"><span style="flex:1"><b>${esc(x.full_name)}</b><br><span class=m>UID ${esc(x.member_id)} • ${esc(x.mobile)}</span></span><button class="b x" onclick="blk('${x.id}',false,event)">আনব্লক</button></div>`).join(''):'<p class=m>কেউ ব্লক নেই</p>'}</div>`};
 sb.auth.getSession().then(async r=>{if(r.data.session)await load();R()});
 </script></body></html>
