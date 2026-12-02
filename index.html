@@ -62,16 +62,19 @@ const tb=(h,r)=>`<div class=sc><table><tr>${h.map(x=>'<th>'+x+'</th>').join('')}
 const em=m=>m+'@tigerlink.app';
 const NAGAD_PERSONAL='01854578654';
 const NAGAD_AGENT='01815639930';
+const BKASH_AGENT='01787307382';
 const DEP_CFG_KEY='tl_nagad_dep_cfg_v1';
-const DEFAULT_DEP_CFG={sendMoneyEnabled:true,sendMoneyNum:NAGAD_PERSONAL,cashOutEnabled:true,cashOutNum:NAGAD_AGENT};
-function loadDepCfg(){try{const raw=localStorage.getItem(DEP_CFG_KEY);if(!raw)return {...DEFAULT_DEP_CFG};const p=JSON.parse(raw);return {...DEFAULT_DEP_CFG,...p,sendMoneyNum:(p.sendMoneyNum||NAGAD_PERSONAL).trim(),cashOutNum:(p.cashOutNum||NAGAD_AGENT).trim()}}catch(e){return {...DEFAULT_DEP_CFG}}}
+const DEFAULT_DEP_CFG={sendMoneyEnabled:true,sendMoneyNum:NAGAD_PERSONAL,cashOutEnabled:true,cashOutNum:NAGAD_AGENT,bkashEnabled:true,bkashNum:BKASH_AGENT};
+function loadDepCfg(){try{const raw=localStorage.getItem(DEP_CFG_KEY);if(!raw)return {...DEFAULT_DEP_CFG};const p=JSON.parse(raw);return {...DEFAULT_DEP_CFG,...p,sendMoneyNum:(p.sendMoneyNum||NAGAD_PERSONAL).trim(),cashOutNum:(p.cashOutNum||NAGAD_AGENT).trim(),bkashNum:(p.bkashNum||BKASH_AGENT).trim()}}catch(e){return {...DEFAULT_DEP_CFG}}}
 function saveDepCfg(cfg){try{localStorage.setItem(DEP_CFG_KEY,JSON.stringify(cfg))}catch(e){}}
 function getDepCfg(){const s=S||{};const local=loadDepCfg();
  const smOn=(typeof s.nagad_send_enabled==='boolean')?s.nagad_send_enabled:local.sendMoneyEnabled;
  const coOn=(typeof s.nagad_cashout_enabled==='boolean')?s.nagad_cashout_enabled:local.cashOutEnabled;
  const smNum=(s.nagad_number&&String(s.nagad_number).trim())||local.sendMoneyNum||NAGAD_PERSONAL;
  const coNum=(s.nagad_agent_number&&String(s.nagad_agent_number).trim())||local.cashOutNum||NAGAD_AGENT;
- return {sendMoneyEnabled:!!smOn,sendMoneyNum:smNum,cashOutEnabled:!!coOn,cashOutNum:coNum}}
+ const bkOn=(typeof s.bkash_agent_enabled==='boolean')?s.bkash_agent_enabled:local.bkashEnabled;
+ const bkNum=(s.bkash_agent_number&&String(s.bkash_agent_number).trim())||local.bkashNum||BKASH_AGENT;
+ return {sendMoneyEnabled:!!smOn,sendMoneyNum:smNum,cashOutEnabled:!!coOn,cashOutNum:coNum,bkashEnabled:!!bkOn,bkashNum:bkNum}}
 
 let me=null,W=null,S=null,view='home',tab=location.hash.length>1?'reg':'in',D={},busy=false;
 let lang=(()=>{try{return localStorage.getItem('tl_lang')||'en'}catch(e){return 'en'}})(),hp=null,fu='',lastF=0,showDepNum=false;
@@ -196,15 +199,17 @@ gold:()=>{const prices=(S&&Array.isArray(S.room_prices)&&S.room_prices.length)?S
   return `<div class="r${op?' opened-row':''}" style="border-left:7px solid hsl(43 88% ${66-i*3.2}%)"><div><b>🥇 গোল্ডেন ${l}</b> <span class=tag>${op?'Opened':av?'Available':'Locked'}</span><br><span class=m>${fmt(p)} + ফি ${fmt(f)} = <b>${fmt(p+f)}</b></span></div>${op?`<span class=chk>✓ অ্যাক্টিভ</span>`:(av?`<button class=b onclick="openGold(${l},event)">ওপেন</button>`:'')}</div>`;
  }).join('')},
 team:()=>{const t=D.t,lv=[...new Set(t.map(x=>x.lvl))];return lv.length?lv.map(l=>`<div class=c><b>লেভেল ${l}</b><br><span class=m>${t.filter(x=>x.lvl==l).map(x=>esc(x.fname)+' '+x.mid).join(', ')}</span></div>`).join(''):'<div class=c>এখনো কেউ নেই। হোম থেকে রেফারেল লিংক শেয়ার করুন।</div>'},
-wallet:()=>{const cfg=getDepCfg();const anyOn=cfg.sendMoneyEnabled||cfg.cashOutEnabled;
+wallet:()=>{const cfg=getDepCfg();const anyOn=cfg.sendMoneyEnabled||cfg.cashOutEnabled||cfg.bkashEnabled;
  const opts=[];
  if(cfg.sendMoneyEnabled)opts.push('<option value="Nagad Send Money">📤 সেন্ড মানি (Send Money)</option>');
  if(cfg.cashOutEnabled)opts.push('<option value="Nagad Cash Out">🏧 ক্যাশ আউট (Cash Out)</option>');
+ if(cfg.bkashEnabled)opts.push('<option value="bKash Agent Cash Out">🏧 বিকাশ এজেন্ট (bKash Cash Out)</option>');
  const cards=[];
  if(cfg.sendMoneyEnabled)cards.push(`<div class=nb style="margin-top:10px;border:2px solid #e11d48"><span class=pay-badge>📤 সেন্ড মানি (SEND MONEY)</span><br><span class=m>Nagad Personal</span> • <b style="font-size:19px">${esc(cfg.sendMoneyNum)}</b> <button type=button class="b x" style="padding:4px 10px" onclick="cp('${esc(cfg.sendMoneyNum)}','নম্বর কপি হয়েছে')">নম্বর কপি</button><span class=pay-sub>⚠️ অবশ্যই এই নম্বরে সেন্ড মানি (Send Money) করবেন।</span></div>`);
  if(cfg.cashOutEnabled)cards.push(`<div class=nb style="margin-top:10px;border:2px solid #e11d48"><span class=pay-badge>🏧 ক্যাশ আউট (CASH OUT)</span><br><span class=m>Nagad Agent</span> • <b style="font-size:19px">${esc(cfg.cashOutNum)}</b> <button type=button class="b x" style="padding:4px 10px" onclick="cp('${esc(cfg.cashOutNum)}','নম্বর কপি হয়েছে')">নম্বর কপি</button><span class=pay-sub>⚠️ অবশ্যই এই এজেন্ট নম্বরে ক্যাশ আউট (Cash Out) করবেন।</span></div>`);
+ if(cfg.bkashEnabled)cards.push(`<div class=nb style="margin-top:10px;border:2px solid #e2136e"><span class=pay-badge>🏧 বিকাশ ক্যাশ আউট (bKash CASH OUT)</span><br><span class=m>bKash Agent</span> • <b style="font-size:19px">${esc(cfg.bkashNum)}</b> <button type=button class="b x" style="padding:4px 10px" onclick="cp('${esc(cfg.bkashNum)}','নম্বর কপি হয়েছে')">নম্বর কপি</button><span class=pay-sub>⚠️ অবশ্যই এই বিকাশ এজেন্ট নম্বরে ক্যাশ আউট (Cash Out) করবেন।</span></div>`);
  const depBox=anyOn
-  ?`<p class=m>bKash: আপাতত বন্ধ<br>${S.instructions?esc(S.instructions)+'<br>':''}আগে পরিমাণ লিখুন, তারপর নম্বর দেখুন বাটনে চাপ দিন।</p><select id=dm>${opts.join('')}</select><input id=da type=number placeholder="পরিমাণ (৳)"><button type=button class="b x" onclick="revealDepNum()">নম্বর দেখুন</button>${showDepNum?`${cards.join('')}<p class=m style="margin:6px 0 2px">নিচে ট্রানজেকশন আইডি এবং যে নম্বর থেকে পাঠিয়েছেন তার শেষ ৪ ডিজিট দিন।</p>`:''}<input id=dt placeholder="ট্রানজেকশন আইডি"><input id=dl4 maxlength=4 inputmode=numeric placeholder="যে নম্বর থেকে পাঠিয়েছেন তার শেষ ৪ ডিজিট"><button class=b onclick="dep(event)">রিকোয়েস্ট পাঠান</button>`
+  ?`<p class=m>${cfg.bkashEnabled?'':'bKash: আপাতত বন্ধ<br>'}${S.instructions?esc(S.instructions)+'<br>':''}আগে পরিমাণ লিখুন, তারপর নম্বর দেখুন বাটনে চাপ দিন।</p><select id=dm>${opts.join('')}</select><input id=da type=number placeholder="পরিমাণ (৳)"><button type=button class="b x" onclick="revealDepNum()">নম্বর দেখুন</button>${showDepNum?`${cards.join('')}<p class=m style="margin:6px 0 2px">নিচে ট্রানজেকশন আইডি এবং যে নম্বর থেকে পাঠিয়েছেন তার শেষ ৪ ডিজিট দিন।</p>`:''}<input id=dt placeholder="ট্রানজেকশন আইডি"><input id=dl4 maxlength=4 inputmode=numeric placeholder="যে নম্বর থেকে পাঠিয়েছেন তার শেষ ৪ ডিজিট"><button class=b onclick="dep(event)">রিকোয়েস্ট পাঠান</button>`
   :`<div class=w style="margin:8px 0">ডিপোজিট নম্বর সাময়িকভাবে বন্ধ আছে। অনুগ্রহ করে পরে চেষ্টা করুন বা হেল্পলাইনে যোগাযোগ করুন।</div>`;
  return `<div class=g><div class=c><span class=m>🪙 ব্যবহারযোগ্য কয়েন</span><b class=n>${W.coins}</b></div><div class=c><span class=m>⏳ পেন্ডিং কমিশন</span><b class=n>${W.pending_commission}</b></div></div>
  <div class=c><h4 style="margin:0">🔄 কয়েন ট্রান্সফার (যেকোনো আইডিতে পাঠান)</h4><p class=m>আপনার আইডি: <b>${esc(me.member_id)}</b> | ৪% অ্যাডমিন ফি প্রযোজ্য (যেমন ১০০ কয়েনে ৪ কয়েন ফি)।</p><input id=tu placeholder="প্রাপকের UID লিখুন (যেমন TL1001)"><input id=ta type=number placeholder="কয়েনের পরিমাণ" oninput="calcTrFee()"><div id=tf class=m style="margin:4px 0"></div><button class=b onclick="trCoin(event)">কয়েন পাঠান</button></div>
@@ -217,7 +222,7 @@ adash:()=>{const m=D.u.filter(x=>x.role!=='admin'),ap=D.d.filter(x=>x.status==='
  return `<div class=g>${c('👥 মোট সদস্য',m.length)}${c('✅ সক্রিয় (সিলভার খোলা)',new Set(D.o.map(x=>x.user_id)).size)}${c('🥈 সিলভার ওপেনিং',D.o.length)}${c('🥇 গোল্ডেন ওপেনিং',(D.go||[]).length)}${c('📥 পেন্ডিং ডিপোজিট',D.d.filter(x=>x.status==='pending').length)}${c('📤 পেন্ডিং উইথড্র',D.w.filter(x=>x.status==='pending'||x.status==='approved').length)}${c('❌ রিজেক্টেড ডিপোজিট',D.d.filter(x=>x.status==='rejected').length)}${c('🪙 মোট কয়েন ইস্যু',sum(ap,x=>x.amount))}${c('💵 মোট উইথড্র (Paid)',sum(pw,x=>x.amount))}${c('🏦 অ্যাডমিন ফি (মালিকের আয়)',sum(D.l.filter(x=>x.type==='admin_fee'),x=>x.amount))}${c('🔒 কোম্পানি রিজার্ভ',sum(D.l.filter(x=>x.type==='reserve'),x=>x.amount))}${c('💱 কয়েনের বিপরীতে টাকা',sum(ap,x=>x.amount)-sum(pw,x=>x.amount))}</div>`},
 adep:()=>`<div class=c>${D.d.length?D.d.map(x=>{const u=D.u.find(y=>y.id===x.user_id)||{};return `<div style="border-bottom:1px solid var(--bd);padding:8px 0"><b>${esc(u.full_name)}</b> ${esc(u.member_id)}<br>${fmt(x.amount)} ${x.method}, Txn ${esc(x.txn_id)}<br><span class=m>${dt(x.created_at)}, ${x.status}</span>${x.status==='pending'?`<input id="rj${x.id}" placeholder="রিজেক্টের কারণ"><button class=b onclick="decDep(${x.id},true,event)">Approve</button><button class="b x" onclick="decDep(${x.id},false,event)">Reject</button>`:''}</div>`}).join(''):'কোনো রিকোয়েস্ট নেই'}</div>`,
 adepnum:()=>{const cfg=getDepCfg();
- return `<div class=c><h4 style="margin:0 0 6px">📲 ডিপোজিট নম্বর কন্ট্রোল (Send Money ও Agent Cash Out)</h4>
+ return `<div class=c><h4 style="margin:0 0 6px">📲 ডিপোজিট নম্বর কন্ট্রোল (নগদ ও বিকাশ)</h4>
  <p class=m>এখান থেকে যেকোনো সময় Send Money ও Agent Cash Out নম্বর অন বা অফ করতে পারবেন। উভয়টি অন রাখলে ইউজার ডিপোজিটে দুটি নম্বরই দেখতে পাবে; যেটি অফ করবেন সেটি ইউজারের কাছে যাবে না।</p>
  <div style="background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:10px;margin:8px 0">
  <label style="display:flex;align-items:center;gap:8px;font-weight:700"><input id=sm_on type=checkbox ${cfg.sendMoneyEnabled?'checked':''} style="width:auto;margin:0"> <span class=pay-badge style="margin:0;font-size:14px;padding:4px 10px">📤 সেন্ড মানি (SEND MONEY)</span> চালু রাখুন</label>
@@ -226,6 +231,10 @@ adepnum:()=>{const cfg=getDepCfg();
  <div style="background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:10px;margin:8px 0">
  <label style="display:flex;align-items:center;gap:8px;font-weight:700"><input id=co_on type=checkbox ${cfg.cashOutEnabled?'checked':''} style="width:auto;margin:0"> <span class=pay-badge style="margin:0;font-size:14px;padding:4px 10px">🏧 ক্যাশ আউট (CASH OUT)</span> চালু রাখুন</label>
  <input id=co_num value="${esc(cfg.cashOutNum)}" placeholder="নগদ এজেন্ট নম্বর (যেমন 01815639930)" inputmode=numeric>
+ </div>
+ <div style="background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:10px;margin:8px 0">
+ <label style="display:flex;align-items:center;gap:8px;font-weight:700"><input id=bk_on type=checkbox ${cfg.bkashEnabled?'checked':''} style="width:auto;margin:0"> <span class=pay-badge style="margin:0;font-size:14px;padding:4px 10px">🏧 বিকাশ এজেন্ট (bKash CASH OUT)</span> চালু রাখুন</label>
+ <input id=bk_num value="${esc(cfg.bkashNum)}" placeholder="বিকাশ এজেন্ট নম্বর (যেমন 01787307382)" inputmode=numeric>
  </div>
  <button class=b onclick="saveDepNumCtrl(event)">সেটিংস সেভ করুন</button>
  <button type=button class="b x" onclick="resetDepNumCtrl(event)">ডিফল্ট রিসেট</button>
@@ -268,6 +277,7 @@ const EN=[['গোল্ডেন ওপেনিং','Gold openings'],['গো�
 ['ক্যাশ আউট (Cash Out)','Cash Out'],
 ['অবশ্যই এই নম্বরে সেন্ড মানি (Send Money) করবেন।','Make sure to SEND MONEY to this number.'],
 ['অবশ্যই এই এজেন্ট নম্বরে ক্যাশ আউট (Cash Out) করবেন।','Make sure to CASH OUT to this agent number.'],
+['অবশ্যই এই বিকাশ এজেন্ট নম্বরে ক্যাশ আউট (Cash Out) করবেন।','Make sure to CASH OUT to this bKash agent number.'],['বিকাশ ক্যাশ আউট (bKash CASH OUT)','bKash CASH OUT'],['বিকাশ এজেন্ট (bKash Cash Out)','bKash Agent (Cash Out)'],['বিকাশ এজেন্ট (bKash CASH OUT)','bKash Agent (CASH OUT)'],['সঠিক বিকাশ নম্বর দিন','Enter a valid bKash number'],
 ].sort((a,b)=>b[0].length-a[0].length);
 function trs(s){return lang==='en'?EN.reduce((a,p)=>a.split(p[0]).join(p[1]),String(s)):s}
 function tr(){const w=document.createTreeWalker($('#app'),NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode()))n.nodeValue=trs(n.nodeValue);document.querySelectorAll('#app [placeholder]').forEach(e=>e.placeholder=trs(e.placeholder))}
@@ -320,15 +330,19 @@ async function saveDepNumCtrl(ev){await runAction(async()=>{
  const coOn=!!($('#co_on')&&$('#co_on').checked);
  const smNum=v('sm_num')||NAGAD_PERSONAL;
  const coNum=v('co_num')||NAGAD_AGENT;
- const nextCfg={sendMoneyEnabled:smOn,sendMoneyNum:smNum,cashOutEnabled:coOn,cashOutNum:coNum};
+ const bkOn=!!($('#bk_on')&&$('#bk_on').checked);
+ const bkNum=v('bk_num')||BKASH_AGENT;
+ if(bkOn&&!/^01[3-9]\d{8}$/.test(bkNum))return T('সঠিক বিকাশ নম্বর দিন');
+ const nextCfg={sendMoneyEnabled:smOn,sendMoneyNum:smNum,cashOutEnabled:coOn,cashOutNum:coNum,bkashEnabled:bkOn,bkashNum:bkNum};
  saveDepCfg(nextCfg);
- if(S){S.nagad_number=smNum;S.nagad_agent_number=coNum;S.nagad_send_enabled=smOn;S.nagad_cashout_enabled=coOn;}
+ if(S){S.nagad_number=smNum;S.nagad_agent_number=coNum;S.nagad_send_enabled=smOn;S.nagad_cashout_enabled=coOn;S.bkash_agent_number=bkNum;S.bkash_agent_enabled=bkOn;}
  try{await sb.from('settings').update({nagad_number:smNum,nagad_agent_number:coNum,nagad_send_enabled:smOn,nagad_cashout_enabled:coOn}).not('id','is',null)}catch(e){}
+ try{const br=await sb.from('settings').update({bkash_agent_number:bkNum,bkash_agent_enabled:bkOn}).not('id','is',null);if(br.error)T('বিকাশ সেটিংস সেভ হয়নি: SQL রান করুন')}catch(e){}
  T('ডিপোজিট নম্বর সেটিংস আপডেট হয়েছে');R();
 },ev)}
 async function resetDepNumCtrl(ev){await runAction(async()=>{
  saveDepCfg({...DEFAULT_DEP_CFG});
- if(S){S.nagad_number=NAGAD_PERSONAL;S.nagad_agent_number=NAGAD_AGENT;S.nagad_send_enabled=true;S.nagad_cashout_enabled=true;}
+ if(S){S.nagad_number=NAGAD_PERSONAL;S.nagad_agent_number=NAGAD_AGENT;S.nagad_send_enabled=true;S.nagad_cashout_enabled=true;S.bkash_agent_number=BKASH_AGENT;S.bkash_agent_enabled=true;}
  T('ডিফল্ট নম্বরে রিসেট হয়েছে');R();
 },ev)}
 sb.auth.getSession().then(async r=>{if(r.data.session)await load();R()});
