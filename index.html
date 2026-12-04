@@ -407,8 +407,8 @@ async function saveDepNumCtrl(ev){await runAction(async()=>{
  const nextCfg={sendMoneyEnabled:smOn,sendMoneyNum:smNum,cashOutEnabled:coOn,cashOutNum:coNum,bkashEnabled:bkOn,bkashNum:bkNum};
  saveDepCfg(nextCfg);
  if(S){S.nagad_number=smNum;S.nagad_agent_number=coNum;S.nagad_send_enabled=smOn;S.nagad_cashout_enabled=coOn;S.bkash_agent_number=bkNum;S.bkash_agent_enabled=bkOn;}
- try{await sb.from('settings').update({nagad_number:smNum,nagad_agent_number:coNum,nagad_send_enabled:smOn,nagad_cashout_enabled:coOn}).not('id','is',null)}catch(e){}
- try{const br=await sb.from('settings').update({bkash_agent_number:bkNum,bkash_agent_enabled:bkOn}).not('id','is',null);if(br.error)T('বিকাশ সেটিংস সেভ হয়নি: SQL রান করুন')}catch(e){}
+ const sv=await sb.rpc('admin_set_deposit_numbers',{p_nagad_number:smNum,p_nagad_agent:coNum,p_nagad_send:smOn,p_nagad_cash:coOn,p_bkash_agent:bkNum,p_bkash_on:bkOn});
+ if(sv.error){T('সেভ হয়নি: '+sv.error.message+' (SQL রান করা হয়েছে কিনা দেখুন)');return}
  T('ডিপোজিট নম্বর সেটিংস আপডেট হয়েছে');R();
 },ev)}
 async function resetDepNumCtrl(ev){await runAction(async()=>{
