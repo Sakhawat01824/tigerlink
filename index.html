@@ -272,7 +272,7 @@ wallet:()=>{const cfg=getDepCfg();const anyOn=cfg.sendMoneyEnabled||cfg.cashOutE
  return `<div class=g><div class=c><span class=m>🪙 ব্যবহারযোগ্য কয়েন</span><b class=n>${W.coins}</b></div><div class=c><span class=m>⏳ পেন্ডিং কমিশন</span><b class=n>${W.pending_commission}</b></div></div>
  <div class=c><h4 style="margin:0">🔄 কয়েন ট্রান্সফার (যেকোনো আইডিতে পাঠান)</h4><p class=m>আপনার আইডি: <b>${esc(me.member_id)}</b> | ৪% অ্যাডমিন ফি প্রযোজ্য (যেমন ১০০ কয়েনে ৪ কয়েন ফি)।</p><input id=tu placeholder="প্রাপকের UID লিখুন (যেমন TL1001)"><input id=ta type=number placeholder="কয়েনের পরিমাণ" oninput="calcTrFee()"><div id=tf class=m style="margin:4px 0"></div><button class=b onclick="trCoin(event)">কয়েন পাঠান</button></div>
  <div class=c><h4 style="margin:0">📥 ডিপোজিট</h4>${depBox}</div>
- <div class=c><h4 style="margin:0">📤 উইথড্র (সর্বনিম্ন ${fmt(S.min_withdraw)})</h4><select id=wm><option value="Nagad">📱 Nagad (নগদ)</option><option value="bKash">📱 bKash (বিকাশ)</option></select><input id=wn placeholder="bKash/Nagad নম্বর" inputmode=numeric><input id=wa type=number placeholder="পরিমাণ"><input id=wp type=password placeholder="পাসওয়ার্ড দিন" autocomplete="current-password"><button class=b onclick="wdr(event)">রিকোয়েস্ট পাঠান</button></div>
+ <div class=c><h4 style="margin:0">📤 উইথড্র (সর্বনিম্ন ${fmt(S.min_withdraw)})</h4><p class=m style="margin:4px 0">💰 উইথড্রযোগ্য মোট: <b>${(+W.coins||0)+(+W.pending_commission||0)}</b> (ব্যবহারযোগ্য কয়েন + হোল্ডিং কমিশন)</p><select id=wm><option value="Nagad">📱 Nagad (নগদ)</option><option value="bKash">📱 bKash (বিকাশ)</option></select><input id=wn placeholder="bKash/Nagad নম্বর" inputmode=numeric><input id=wa type=number placeholder="পরিমাণ"><input id=wp type=password placeholder="পাসওয়ার্ড দিন" autocomplete="current-password"><button class=b onclick="wdr(event)">রিকোয়েস্ট পাঠান</button></div>
  <div class=c><h4 style="margin:0 0 6px">🧾 ডিপোজিট হিস্টরি</h4>${tb(['তারিখ','টাকা','Txn (শেষ ৪ ডিজিট)','অবস্থা'],D.d.map(x=>[dt(x.created_at),x.amount,esc(x.txn_id),x.status+(x.reject_reason?' ('+esc(x.reject_reason)+')':'')]))}</div>
  <div class=c><h4 style="margin:0 0 6px">🧾 উইথড্র হিস্টরি</h4>${tb(['তারিখ','টাকা','নম্বর','অবস্থা'],D.w.map(x=>[dt(x.created_at),x.amount,esc(x.number),x.status+(x.payment_ref?' ('+esc(x.payment_ref)+')':'')]))}</div>`},
 hist:()=>`<div class=c><h4 style="margin:0 0 6px">💰 আমার লেনদেন ও কমিশন</h4>${tb(['তারিখ','ধরন','টাকা','নোট','কোন UID থেকে'],D.l.filter(x=>x.type!=='reserve').map(x=>[dt(x.created_at),x.type,x.amount,esc(x.note),esc(x.source_member_id||'')]))}</div>`,
@@ -391,6 +391,12 @@ async function wdr(ev){await runAction(async()=>{
  if(!loginEmail)return T('পাসওয়ার্ড ভুল! উত্তোলন রিকোয়েস্ট পাঠানো যায়নি।');
  const chk=await sb.auth.signInWithPassword({email:loginEmail,password:pwd});
  if(chk.error)return T('পাসওয়ার্ড ভুল! উত্তোলন রিকোয়েস্ট পাঠানো যায়নি।');
+ const total=(+W.coins||0)+(+W.pending_commission||0);
+ if(a>total)return T('ব্যালেন্স যথেষ্ট নয়। উইথড্রযোগ্য মোট: '+total);
+ if(a>(+W.coins||0)){
+  const mv=await sb.rpc('move_holding_to_coins',{p_amount:a-(+W.coins||0)});
+  if(mv.error)return T('হোল্ডিং কমিশন যুক্ত করা যায়নি: '+mv.error.message);
+ }
  if(await rpc('request_withdrawal',{p_amount:a,p_method:v('wm'),p_number:n})){T('রিকোয়েস্ট জমা হয়েছে');await data();R()}
 },ev)}
 const decDep=(id,ok,ev)=>act(rpc('admin_decide_deposit',{p_id:id,p_approve:ok,p_reason:ok?null:(v('rj'+id)||'কারণ উল্লেখ নেই')}),ev);
