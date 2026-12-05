@@ -1,4 +1,4 @@
-<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>CapitalFlow</title>
+<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>CapitalFlow</title><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="CapitalFlow"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#0a5c36">
 <style>
 :root{--bg:#f6fbf7;--fg:#10201a;--card:#e8f4ec;--mut:#4f6b5d;--or:#12b76a;--bd:#c6e0d1;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#08110c;--fg:#e9f6ee;--card:#102019;--mut:#8fb09f;--bd:#1f3a2c}}
@@ -440,4 +440,55 @@ V.ablk=()=>{const mem=(D.u||[]).filter(x=>x.role!=='admin');
  const bl=mem.filter(x=>x.blocked);
  return `<div class=c><h4 style="margin:0 0 6px">🚫 UID দিয়ে ব্লক / আনব্লক</h4><input id=bq placeholder="সদস্যের UID লিখুন (যেমন TL1001)" value="${esc(bq)}"><button class=b onclick="findBlk(event)">🔍 খুঁজুন</button></div>${card}<div class=c><h4 style="margin:0 0 6px">🚫 বর্তমানে ব্লক করা সদস্য (${bl.length})</h4>${bl.length?bl.map(x=>`<div style="display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--bd);padding:6px 0"><span style="flex:1"><b>${esc(x.full_name)}</b><br><span class=m>UID ${esc(x.member_id)} • ${esc(x.mobile)}</span></span><button class="b x" onclick="blk('${x.id}',false,event)">আনব্লক</button></div>`).join(''):'<p class=m>কেউ ব্লক নেই</p>'}</div>`};
 sb.auth.getSession().then(async r=>{if(r.data.session)await load();R()});
+
+/* ===== অ্যাডমিন অ্যাপ: আইকনে সংখ্যা + পুশ নোটিফিকেশন (শুধু যোগ করা, আগের কিছু বদলায়নি) ===== */
+const VAPID_PUBLIC='BADgOhicav_7BCXyaXo58pNnldM7-_LUjQwA06fRUcuvbdfsvhO0vyxLtzTyH-Hoz7xr05Vf414_THRsZMpACJI';
+let pushSaved=false,pushOn=false,lastBadge=-1;
+if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
+function b64u(s){const p='='.repeat((4-s.length%4)%4),b=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from([...b].map(c=>c.charCodeAt(0)))}
+async function adminCounts(){
+ if(!me||me.role!=='admin')return null;
+ const c=async q=>{const r=await q;return r.count||0};
+ const [d,w,h]=await Promise.all([
+  c(sb.from('deposits').select('id',{count:'exact',head:true}).eq('status','pending')),
+  c(sb.from('withdrawals').select('id',{count:'exact',head:true}).eq('status','pending')),
+  c(sb.from('helpline').select('id',{count:'exact',head:true}).or('reply.is.null,reply.eq.'))]);
+ return {d,w,h,n:d+w+h}}
+async function updBadge(){
+ try{const x=await adminCounts();if(!x)return;
+  if(x.n!==lastBadge){lastBadge=x.n;document.title=x.n?'('+x.n+') CapitalFlow':'CapitalFlow';
+   if(navigator.setAppBadge){x.n?navigator.setAppBadge(x.n):navigator.clearAppBadge()}}
+ }catch(e){}}
+async function pushState(){
+ try{
+  if(!me||me.role!=='admin'||!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window)){pushOn=false;return}
+  if(Notification.permission!=='granted'){pushOn=false;return}
+  const reg=await navigator.serviceWorker.ready,s=await reg.pushManager.getSubscription();
+  pushOn=!!s;
+  if(s&&!pushSaved){const j=s.toJSON();const r=await sb.rpc('save_push_sub',{p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth});if(!r.error)pushSaved=true}
+ }catch(e){}}
+async function enablePush(){
+ try{
+  if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window))return T('এই ব্রাউজারে নোটিফিকেশন চলে না। Safari থেকে Share → Add to Home Screen করে হোম স্ক্রিনের অ্যাপ থেকে খুলুন');
+  const p=await Notification.requestPermission();
+  if(p!=='granted')return T('অনুমতি দেওয়া হয়নি');
+  const reg=await navigator.serviceWorker.ready;
+  let s=await reg.pushManager.getSubscription();
+  if(!s)s=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(VAPID_PUBLIC)});
+  const j=s.toJSON();
+  const r=await sb.rpc('save_push_sub',{p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth});
+  if(r.error)return T('সেভ হয়নি: '+r.error.message+' (SQL রান করা হয়েছে কিনা দেখুন)');
+  pushSaved=true;pushOn=true;T('নোটিফিকেশন চালু হয়েছে ✅');pushBtn()
+ }catch(e){T('নোটিফিকেশন চালু করা যায়নি: '+e.message)}}
+function pushBtn(){
+ let b=document.getElementById('pushbtn');
+ const need=me&&me.role==='admin'&&!pushOn;
+ if(!need){if(b)b.remove();return}
+ if(!b){b=document.createElement('button');b.id='pushbtn';b.type='button';b.textContent='🔔 নোটিফিকেশন চালু করুন';
+  b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:50;padding:10px 18px;border:0;border-radius:24px;background:#f5c542;color:#1b1400;font:700 14px system-ui;box-shadow:0 4px 14px rgba(0,0,0,.35)';
+  b.onclick=enablePush;document.body.appendChild(b)}}
+setInterval(()=>{pushState().then(pushBtn)},4000);
+setInterval(()=>{if(!document.hidden)updBadge()},20000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)updBadge()});
+setTimeout(updBadge,3000);
 </script></body></html>
